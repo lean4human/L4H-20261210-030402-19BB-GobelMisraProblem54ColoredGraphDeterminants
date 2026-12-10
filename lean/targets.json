@@ -9,5 +9,34 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-030402-19BB-GobelMisraProblem54ColoredGraphDeterminants",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "What structural and coloring conditions characterize the equality $\\det(K_{G_1})=\\det(K_{G_2})$?\n\nThe Lean target asks for the following criterion in terms of spanning subgraphs. For a graph $G$ on $n$ vertices, take each subset of $E_G$ whose spanning subgraph $S$ has only isolated vertices, single-edge components and simple cycles. Write $c(S)$ for its number of connected components and $r(S)$ for its number of cycle components. Assign one occurrence of its vertex color to each isolated vertex, two occurrences of its edge color to each single-edge component, and one occurrence of its edge color to each edge on a cycle. The resulting multiplicities give the color exponent profile $\\alpha_S$.\n\nFor each assignment $\\alpha$ of nonnegative exponents to the colors, let\n\n$$\nW_G(\\alpha)=\\sum_{S:\\,\\alpha_S=\\alpha}(-1)^{n-c(S)}\\,2^{r(S)}.\n$$\n\nShow that for every pair of graphs as above,\n\n$$\n\\det(K_{G_1})=\\det(K_{G_2})\n\\quad\\Longleftrightarrow\\quad\nW_{G_1}(\\alpha)=W_{G_2}(\\alpha)\\quad\\text{for every }\\alpha.\n$$",
+          "title": "Göbel–Misra Problem 5.4 on Equal Concentration Determinants of Colored Graphs",
+          "value": "The criterion measures which combined information about graph structure and color multiplicities is captured by the concentration determinant. The underlying determinant equalities also arise in the paper’s study of linear relations for colored Gaussian cycles."
+        },
+        "zh": {
+          "statement": "哪些图结构与着色条件能刻画 $\\det(K_{G_1})=\\det(K_{G_2})$？\n\nLean 目标要求证明以下生成子图判据。设 $G$ 有 $n$ 个顶点。在 $E_G$ 中枚举边子集，使得到的生成子图 $S$ 的各个连通分量都是孤立顶点、单条边或简单环。记 $c(S)$ 为连通分量数，$r(S)$ 为环分量数。每个孤立顶点的顶点颜色计一次，每个单边分量的边颜色计两次，每条环上的边的颜色计一次。各颜色的计数构成指数向量 $\\alpha_S$。\n\n对任一给各颜色赋予非负整数指数的向量 $\\alpha$，令\n\n$$\nW_G(\\alpha)=\\sum_{S:\\,\\alpha_S=\\alpha}(-1)^{n-c(S)}\\,2^{r(S)}.\n$$\n\n证明对上述任意一对图，以下等价式成立。\n\n$$\n\\det(K_{G_1})=\\det(K_{G_2})\n\\quad\\Longleftrightarrow\\quad\nW_{G_1}(\\alpha)=W_{G_2}(\\alpha)\\qquad(\\forall\\,\\alpha).\n$$",
+          "title": "Göbel–Misra 问题 5.4：着色图集中矩阵的行列式何时相等",
+          "value": "该判据刻画集中矩阵的行列式保留了哪些图结构与颜色重数信息。论文研究着色高斯环的线性关系时也用到了这类行列式等式。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Hannah Göbel",
+          "Pratik Misra"
+        ],
+        "locator": "arXiv:2506.23936v1, §5, printed p. 27, Problem 5.4, immediately after Conjecture 5.3.",
+        "path": "README.md",
+        "prior_credit": "Göbel and Misra posed the question for arbitrary colored graphs. Their Lemma 4.9 handles uniformly edge-colored paths. Theorems 3.6 and 3.8 give sufficient coloring patterns for paths, and Example 5.5 computes two pairs with equal determinants.",
+        "revision": "6696c0b983052b1f4933fdd7cdfa13a39c4e702e",
+        "sha256": "b2ef4419465a033b5309eb494e12f695072cebc013b0dd6e9244ce1cebacd461"
+      },
+      "state": "preparing",
+      "target_digest": "d89c8621a59fce8747f75bb321f780e34adb65030ac2beb3774cf610a8588948"
+    }
+  }
 }
