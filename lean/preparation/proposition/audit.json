@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "An empty vertex set and isolated vertices are allowed, and isolated vertices still have a diagonal color.",
+      "clause": "graph-domain",
+      "conclusion": "Every graph of the stated finite undirected form is represented by numbering its vertices and recording its colors.",
+      "definitions": "vertexColor supplies the diagonal loop labels, and edgeColor gives one optional label for an ordered pair.",
+      "dependencies": "Fin n supplies the finite index set and Option E distinguishes an absent edge from one with a color.",
+      "hypotheses": "The symmetry field identifies the two orientations of an edge, and the diagonal field reserves the diagonal for vertex colors.",
+      "nonvacuity": "For example, two vertices with one edge and a common vertex color give a valid instance.",
+      "quantifiers": "The two independent natural orders give each graph its own finite vertex set Fin n.",
+      "scope_and_credit": "The graph convention comes from the paragraph before Definition 2.1 on printed p. 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Unused colors remain independent indeterminates. An empty edge palette permits every graph with no off-diagonal edges.",
+      "clause": "shared-colors",
+      "conclusion": "Both determinants take values in the same polynomial ring, so equal labels refer to the same indeterminate across graphs.",
+      "definitions": "The sum type distinguishes vertex and edge labels by their constructors, even when the underlying types coincide.",
+      "dependencies": "MvPolynomial.X over the integers gives one independent variable for each element of the sum type.",
+      "hypotheses": "Graphs can reuse any color and need only supply colors for their actual vertices and edges.",
+      "nonvacuity": "A one-vertex graph and a two-vertex graph can share a vertex palette even when neither graph has an edge.",
+      "quantifiers": "The outer quantifiers choose the two palette types once for both graphs.",
+      "scope_and_credit": "The disjointness and color-sharing constraints come from the coloring paragraph and conditions (1)–(3) on printed p. 4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When both indices name the same vertex the diagonal branch applies. For zero vertices there are no entries to evaluate.",
+      "clause": "concentration-entries",
+      "conclusion": "The Lean conditional and match realize the three cases of the manuscript formula in a shared polynomial ring.",
+      "definitions": "The diagonal uses the vertex variable. A colored off-diagonal edge uses its edge variable. A missing edge gives zero.",
+      "dependencies": "Matrix entries are built with MvPolynomial.X, and the formal comparison uses the universal integer coefficients.",
+      "hypotheses": "The symmetric optional edge color gives the same entry for the two orientations of any off-diagonal edge.",
+      "nonvacuity": "A single edge between two distinct vertices fills both off-diagonal entries, while an isolated vertex has only its diagonal variable.",
+      "quantifiers": "For each graph the matrix is defined on all pairs of its own vertex indices.",
+      "scope_and_credit": "Definition 2.1 and conditions (1)–(3) describe these entries over real parameters. Integer coefficients embed injectively into the reals.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty subset is admitted, and the prohibition on loops and repeated edges makes a cycle have length at least three.",
+      "clause": "spanning-subgraphs",
+      "conclusion": "Degree zero gives an isolated vertex. An edge joining degree-one endpoints gives a single-edge component. Every remaining component has degree two throughout and is a simple cycle by finiteness.",
+      "definitions": "Increasing endpoint pairs store each selected undirected edge once. The selected degree counts its neighbors symmetrically.",
+      "dependencies": "The finite powerset supplies every edge subset, and membership checks in IsCover restrict it to permissible selected edges.",
+      "hypotheses": "Every selected edge must exist in the graph. Selected degrees are at most two, and an edge with a degree-one endpoint must have two such endpoints.",
+      "nonvacuity": "The empty subset in any graph passes the filter. A single present edge with every other vertex isolated also passes.",
+      "quantifiers": "The count considers every finite edge subset that passes IsCover, on the entire vertex set.",
+      "scope_and_credit": "This spanning subgraph definition belongs to the frozen criterion. Lemma 3.3 on printed p. 9 gives the disjoint-edge path case.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A singleton contributes a component root of degree zero. On zero vertices both root sets are empty.",
+      "clause": "component-counts",
+      "conclusion": "The cardinals roots.card and cycleRoots.card give c(S) and r(S) in the displayed weight.",
+      "definitions": "Each reachable component has one least vertex. Filtering these least vertices by degree two counts the simple cycle components.",
+      "dependencies": "Relation.ReflTransGen implements reachability, and the finite total order on Fin n supplies a unique least vertex.",
+      "hypotheses": "Symmetric selected adjacency makes reachability describe an undirected component, including the root itself.",
+      "nonvacuity": "A triangle with one extra isolated vertex yields two roots, of which exactly one has degree two.",
+      "quantifiers": "The component numbers are evaluated for each selected subgraph on all vertices, including those of degree zero.",
+      "scope_and_credit": "The manuscript defines these component counts for its chosen criterion. Example 5.5 has a different role as a computation on particular graph pairs.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An unused color has exponent zero. The empty graph has the zero profile on both palettes.",
+      "clause": "color-exponents",
+      "conclusion": "The multiplicities are one for each isolated vertex, two for a single edge, and one for each edge of a simple cycle.",
+      "definitions": "The vertex branch counts isolated vertices with the given label. The edge branch accumulates per-edge multiplicities for the given label.",
+      "dependencies": "A Finset filter and sum compute finite counts on the palette. Entire profiles are compared by function equality.",
+      "hypotheses": "IsCover guarantees that an edge with first endpoint of degree one is a single-edge component and all other selected edges lie on cycles.",
+      "nonvacuity": "On a triangle with a single edge color that color has exponent three, while any isolated vertex contributes to its vertex color.",
+      "quantifiers": "The profile assigns an exponent to every label in the common sum of the palettes.",
+      "scope_and_credit": "These multiplicities specify the frozen criterion. The squared single-edge factor and isolates agree with the path formula in Lemma 3.3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "No matching subset gives zero. The empty graph has one empty cover with weight one at the zero profile.",
+      "clause": "signed-sum",
+      "conclusion": "A corresponding permutation contributes sign given by the component lengths and has two orientation choices per cycle. The resulting signed sum records a coefficient.",
+      "definitions": "The weight uses the number of vertices minus the number of components in the exponent of minus one, and the number of cycles in the exponent of two.",
+      "dependencies": "The target uses an integer Finset sum. Finite support permits comparison with monomial coefficients of integer multivariate polynomials.",
+      "hypotheses": "The IsCover and profile filters are both required. A least root belongs to each component and their number is at most n.",
+      "nonvacuity": "A single-edge component on two vertices has weight minus one, and a triangle on three vertices has weight two.",
+      "quantifiers": "For each exponent assignment, the finite sum ranges over every admissible spanning subgraph with that profile.",
+      "scope_and_credit": "The signed count is supplied by the frozen formulation of Problem 5.4. The original question states no prescribed form for the criterion.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty determinant is the empty product one, matching the empty cover at the zero profile.",
+      "clause": "comparison-domain",
+      "conclusion": "The equality concerns the generic polynomials. It can express inequality for graphs of different orders without a shared matrix index type.",
+      "definitions": "Each matrix is square on its own indices. Its determinant lies in the same scalar polynomial ring as the other determinant.",
+      "dependencies": "The determinant over Fin n is an element of MvPolynomial with integer coefficients independently of n.",
+      "hypotheses": "The comparison uses the symbol attached to each shared color, with arbitrary independent parameters.",
+      "nonvacuity": "Two empty graphs give equality. An empty graph and a graph with one vertex have different determinant polynomials.",
+      "quantifiers": "The quantifiers allow n₁ and n₂ to vary independently and admit zero for each.",
+      "scope_and_credit": "The source says two arbitrary colored graphs. Its zero-dimensional determinant convention is explicit in Theorem 2.10 and Example 3.2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Every profile with infinite support on a palette has zero count. Finite-support monomials and the zero profile remain within the universal quantifier.",
+      "clause": "equivalence",
+      "conclusion": "Equality of determinants gives equal coefficients, hence equal signed counts. Conversely, equality of the counts at every profile gives equality of the polynomials by coefficient extensionality.",
+      "definitions": "The left side compares symbolic determinants. The right side compares the counts at each common profile.",
+      "dependencies": "The correspondence uses the determinant expansion grouped by spanning subgraphs and coefficient extensionality for multivariate polynomials.",
+      "hypotheses": "The only graph constraints are in the structure and the shared palettes. Neither side is an additional hypothesis of the target.",
+      "nonvacuity": "Graphs with one vertex and distinct vertex labels witness a case where both sides are false. A graph paired with itself makes both sides true.",
+      "quantifiers": "For each choice of palettes, orders and graphs, Lean quantifies the entire right side over exponent functions.",
+      "scope_and_credit": "Göbel and Misra asked for the general criterion in Problem 5.4. The site chose the signed-count equivalence. The fixed TrureTuring result concerns only Conjecture 5.3.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "20e19ff623fac69ca27d6cf12390c32ed3b6ec3b0e8efd1c122835a2332d9c0a",
+  "repository": "lean4human/L4H-20261210-030402-19BB-GobelMisraProblem54ColoredGraphDeterminants",
+  "reviewer_operation": "site-review-41ufb7rQ6QlYz_cNw7JDk6UPNCdVqg9hK72WPa8KtWQ",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "All mathematical clauses of the frozen README are mapped to the same frozen Target.lean. The comparison covers graph and palette assumptions, each matrix entry, independent graph orders, admissible spanning subgraphs, components and cycle counts, color exponents, signed weights, the empty graph, and both directions for every exponent profile. Problem 5.4 supplies the question and the manuscript supplies the choice of criterion.",
+  "source_digest": "b2ef4419465a033b5309eb494e12f695072cebc013b0dd6e9244ce1cebacd461",
+  "target_id": "proposition"
+}

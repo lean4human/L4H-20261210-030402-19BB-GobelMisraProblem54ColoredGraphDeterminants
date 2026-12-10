@@ -24,6 +24,30 @@
           "value": "该判据刻画集中矩阵的行列式保留了哪些图结构与颜色重数信息。论文研究着色高斯环的线性关系时也用到了这类行列式等式。"
         }
       },
+      "review": {
+        "boundary_cases": "For zero vertices the empty cover has weight one at the zero profile and the empty determinant is one. With no off-diagonal edges the all-isolated cover remains. Profiles outside the possible cover exponents have zero count.",
+        "correspondence": {
+          "conclusion": "For every such pair, equality of their polynomial determinants is equivalent to equality of the signed spanning subgraph count for every assignment of nonnegative exponents to the shared colors.",
+          "correspondence": "The count aggregates each spanning subgraph by its color multiplicities. Its sign comes from the lengths of the associated permutation cycles, and its power of two accounts for the two orientations of each simple cycle. The aggregate records the corresponding determinant coefficient.",
+          "definitions": "Definition 2.1 and constraints (1)–(3) specify the symmetric concentration entries, zeros for missing edges, and reuse of independent vertex and edge variables within color classes. The frozen statement defines the spanning subgraph counts.",
+          "hypotheses": "The graphs are finite and undirected, with one diagonal color per vertex and at most one edge per pair of distinct vertices. Their orders are independent and they use common disjoint vertex and edge palettes.",
+          "reviewer": "site-review-41ufb7rQ6QlYz_cNw7JDk6UPNCdVqg9hK72WPa8KtWQ",
+          "scope": "The manuscript fixes one precise combinatorial criterion for the open-ended Problem 5.4. Göbel and Misra posed the general question. Their Lemma 3.3 and Lemma 4.9 concern paths, and Example 5.5 provides two example equalities.",
+          "source_statement": "Problem 5.4 in §5, printed p. 27 of arXiv:2506.23936v1, asks what structural and coloring conditions characterize equality of the concentration determinants of two arbitrary colored graphs."
+        },
+        "dependencies": "The source is read against the frozen README and Target.lean. The target uses Mathlib definitions of multivariate polynomials, finite sets and powersets, determinants, and reflexive transitive closure. The coefficient interpretation explains the chosen criterion.",
+        "domains": "The target uses Fin n for the vertices, a symmetric optional color for off-diagonal edges and integer multivariate polynomials on the disjoint sum of the shared palette types. Exponents range over all functions from this sum to natural numbers.",
+        "evidence": {
+          "audit_sha256": "18d5ff5d17e1d3537a4b0dc2f764465c5adc4ac5876a8ca4842eab96225e1926",
+          "owner_pull_request": 1,
+          "proposal_sha256": "20e19ff623fac69ca27d6cf12390c32ed3b6ec3b0e8efd1c122835a2332d9c0a"
+        },
+        "nonvacuity": "A graph compared with itself gives equality, while one-vertex graphs with different vertex colors have distinct diagonal variables and different counts. Single edges and triangles can occur with the stated graph assumptions.",
+        "preparer": "site-publication-6696c0b983052b1f4933fdd7cdfa13a39c4e702e",
+        "reviewer": "site-review-41ufb7rQ6QlYz_cNw7JDk6UPNCdVqg9hK72WPa8KtWQ",
+        "source_sha256": "b2ef4419465a033b5309eb494e12f695072cebc013b0dd6e9244ce1cebacd461",
+        "target_digest": "d89c8621a59fce8747f75bb321f780e34adb65030ac2beb3774cf610a8588948"
+      },
       "source": {
         "authors": [
           "Hannah Göbel",
@@ -35,7 +59,7 @@
         "revision": "6696c0b983052b1f4933fdd7cdfa13a39c4e702e",
         "sha256": "b2ef4419465a033b5309eb494e12f695072cebc013b0dd6e9244ce1cebacd461"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "d89c8621a59fce8747f75bb321f780e34adb65030ac2beb3774cf610a8588948"
     }
   }

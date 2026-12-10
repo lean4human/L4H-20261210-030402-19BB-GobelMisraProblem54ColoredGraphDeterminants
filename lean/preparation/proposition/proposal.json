@@ -1,0 +1,124 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $G_1$ and $G_2$ be arbitrary finite undirected graphs. The paper represents each vertex by a diagonal loop. Between distinct vertices there is at most one edge.",
+      "id": "graph-domain",
+      "lean_fragment": "structure GobelMisraColoredGraph (V E : Type) (n : ℕ) where\n  vertexColor : Fin n → V\n  edgeColor : Fin n → Fin n → Option E\n  edgeColor_symm : ∀ i j, edgeColor i j = edgeColor j i\n  edgeColor_diag : ∀ i, edgeColor i i = none",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Fix common disjoint palettes $C_V$ and $C_E$ for vertex and edge colors, respectively. Write $v_G(i)$ for a vertex color and $e_G(\\{i,j\\})$ for an edge color. Colors may repeat and either graph may use a subset of each palette.\n\nUse independent variables $x_a$ for $a\\in C_V$ and $y_b$ for $b\\in C_E$ in a common polynomial ring over $\\mathbb{Z}$.",
+      "id": "shared-colors",
+      "lean_fragment": "noncomputable def GobelMisraColoredGraph.concentration {V E : Type} {n : ℕ}\n    (G : GobelMisraColoredGraph V E n) :\n    Matrix (Fin n) (Fin n) (MvPolynomial (V ⊕ E) ℤ) :=\n  fun i j =>\n    if i = j then MvPolynomial.X (Sum.inl (G.vertexColor i))\n    else match G.edgeColor i j with\n      | none => 0\n      | some color => MvPolynomial.X (Sum.inr color)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n(K_G)_{ij}=\n\\begin{cases}\nx_{v_G(i)} & i=j,\\\\\ny_{e_G(\\{i,j\\})} & i\\ne j,\\ \\{i,j\\}\\in E_G,\\\\\n0 & i\\ne j,\\ \\{i,j\\}\\notin E_G.\n\\end{cases}\n$$",
+      "id": "concentration-entries",
+      "lean_fragment": "    Matrix (Fin n) (Fin n) (MvPolynomial (V ⊕ E) ℤ) :=\n  fun i j =>\n    if i = j then MvPolynomial.X (Sum.inl (G.vertexColor i))\n    else match G.edgeColor i j with\n      | none => 0\n      | some color => MvPolynomial.X (Sum.inr color)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a graph $G$ on $n$ vertices, take each subset of $E_G$ whose spanning subgraph $S$ has only isolated vertices, single-edge components and simple cycles.",
+      "id": "spanning-subgraphs",
+      "lean_fragment": "/-- The spanning subgraph has only isolated vertices, single edges, and simple cycles. -/\ndef GobelMisraColoredGraph.IsCover {V E : Type} {n : ℕ}\n    (G : GobelMisraColoredGraph V E n) (edges : Finset (Fin n × Fin n)) : Prop :=\n  (∀ edge ∈ edges, edge.1 < edge.2 ∧ (G.edgeColor edge.1 edge.2).isSome = true) ∧\n  (∀ i, GobelMisraColoredGraph.coverDegree edges i ≤ 2) ∧\n  (∀ edge ∈ edges, GobelMisraColoredGraph.coverDegree edges edge.1 = 1 ↔\n    GobelMisraColoredGraph.coverDegree edges edge.2 = 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $c(S)$ for its number of connected components and $r(S)$ for its number of cycle components.",
+      "id": "component-counts",
+      "lean_fragment": "  exact covers.sum fun edges =>\n    let roots := GobelMisraColoredGraph.componentRoots edges\n    let cycleRoots := roots.filter fun i => GobelMisraColoredGraph.coverDegree edges i = 2\n    (-1 : ℤ) ^ (n - roots.card) * (2 : ℤ) ^ cycleRoots.card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Assign one occurrence of its vertex color to each isolated vertex, two occurrences of its edge color to each single-edge component, and one occurrence of its edge color to each edge on a cycle. The resulting multiplicities give the color exponent profile $\\alpha_S$.",
+      "id": "color-exponents",
+      "lean_fragment": "noncomputable def GobelMisraColoredGraph.coverExponent {V E : Type} {n : ℕ}\n    (G : GobelMisraColoredGraph V E n) (edges : Finset (Fin n × Fin n)) :\n    (V ⊕ E) → ℕ := by\n  classical\n  exact fun\n    | Sum.inl color => (Finset.univ.filter fun i =>\n        GobelMisraColoredGraph.coverDegree edges i = 0 ∧ G.vertexColor i = color).card\n    | Sum.inr color => edges.sum fun edge =>\n        if G.edgeColor edge.1 edge.2 = some color then\n          if GobelMisraColoredGraph.coverDegree edges edge.1 = 1 then 2 else 1\n        else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each assignment $\\alpha$ of nonnegative exponents to the colors, let\n\n$$\nW_G(\\alpha)=\\sum_{S:\\,\\alpha_S=\\alpha}(-1)^{n-c(S)}\\,2^{r(S)}.\n$$",
+      "id": "signed-sum",
+      "lean_fragment": "noncomputable def GobelMisraColoredGraph.coverCount {V E : Type} {n : ℕ}\n    (G : GobelMisraColoredGraph V E n) (exponent : (V ⊕ E) → ℕ) : ℤ := by\n  classical\n  let covers := (Finset.univ : Finset (Fin n × Fin n)).powerset.filter fun edges =>\n    G.IsCover edges ∧ G.coverExponent edges = exponent\n  exact covers.sum fun edges =>\n    let roots := GobelMisraColoredGraph.componentRoots edges\n    let cycleRoots := roots.filter fun i => GobelMisraColoredGraph.coverDegree edges i = 2\n    (-1 : ℤ) ^ (n - roots.card) * (2 : ℤ) ^ cycleRoots.card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Compare determinants as polynomials in these variables. The two graph orders are independent. The empty graph has determinant $1$.",
+      "id": "comparison-domain",
+      "lean_fragment": "  ∀ (V E : Type) (n₁ n₂ : ℕ) (G₁ : GobelMisraColoredGraph V E n₁)\n    (G₂ : GobelMisraColoredGraph V E n₂),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that for every pair of graphs as above,\n\n$$\n\\det(K_{G_1})=\\det(K_{G_2})\n\\quad\\Longleftrightarrow\\quad\nW_{G_1}(\\alpha)=W_{G_2}(\\alpha)\\quad\\text{for every }\\alpha.\n$$",
+      "id": "equivalence",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (V E : Type) (n₁ n₂ : ℕ) (G₁ : GobelMisraColoredGraph V E n₁)\n    (G₂ : GobelMisraColoredGraph V E n₂),\n    ((G₁.concentration).det = (G₂.concentration).det ↔\n      ∀ exponent : (V ⊕ E) → ℕ, G₁.coverCount exponent = G₂.coverCount exponent)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-6696c0b983052b1f4933fdd7cdfa13a39c4e702e",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target compares signed counts of spanning subgraphs grouped by color exponents. It tests equality for every exponent assignment and for graph orders quantified independently.",
+      "credit": "Hannah Göbel and Pratik Misra posed Problem 5.4 in their 2025 preprint. Their path results and Example 5.5 supply background. The signed spanning-subgraph criterion is the formulation chosen for this Lean4Human target.",
+      "motivation": "Distinct structures and colorings can produce the same generic concentration determinant. The question asks which structural and coloring data determine this equality for arbitrary finite colored graphs.",
+      "statement": "What structural and coloring conditions characterize the equality $\\det(K_{G_1})=\\det(K_{G_2})$?\n\nThe Lean target asks for the following criterion in terms of spanning subgraphs. For a graph $G$ on $n$ vertices, take each subset of $E_G$ whose spanning subgraph $S$ has only isolated vertices, single-edge components and simple cycles. Write $c(S)$ for its number of connected components and $r(S)$ for its number of cycle components. Assign one occurrence of its vertex color to each isolated vertex, two occurrences of its edge color to each single-edge component, and one occurrence of its edge color to each edge on a cycle. The resulting multiplicities give the color exponent profile $\\alpha_S$.\n\nFor each assignment $\\alpha$ of nonnegative exponents to the colors, let\n\n$$\nW_G(\\alpha)=\\sum_{S:\\,\\alpha_S=\\alpha}(-1)^{n-c(S)}\\,2^{r(S)}.\n$$\n\nShow that for every pair of graphs as above,\n\n$$\n\\det(K_{G_1})=\\det(K_{G_2})\n\\quad\\Longleftrightarrow\\quad\nW_{G_1}(\\alpha)=W_{G_2}(\\alpha)\\quad\\text{for every }\\alpha.\n$$",
+      "title": "Göbel–Misra Problem 5.4 on Equal Concentration Determinants of Colored Graphs"
+    },
+    "zh": {
+      "contribution": "冻结目标按颜色指数归并生成子图，比较每个指数分布对应的带符号计数。两幅图的顶点数独立量化。",
+      "credit": "Hannah Göbel 和 Pratik Misra 于 2025 年提出问题 5.4。论文的路径结果和例 5.5 提供背景，按生成子图比较带符号计数是本站为该问题选定的形式化表述。",
+      "motivation": "不同的图结构与着色可能给出相同的通用集中矩阵行列式。原题询问怎样用图结构和着色数据判定任意两幅有限着色图的行列式是否相等。",
+      "statement": "哪些图结构与着色条件能刻画 $\\det(K_{G_1})=\\det(K_{G_2})$？\n\nLean 目标要求证明以下生成子图判据。设 $G$ 有 $n$ 个顶点。在 $E_G$ 中枚举边子集，使得到的生成子图 $S$ 的各个连通分量都是孤立顶点、单条边或简单环。记 $c(S)$ 为连通分量数，$r(S)$ 为环分量数。每个孤立顶点的顶点颜色计一次，每个单边分量的边颜色计两次，每条环上的边的颜色计一次。各颜色的计数构成指数向量 $\\alpha_S$。\n\n对任一给各颜色赋予非负整数指数的向量 $\\alpha$，令\n\n$$\nW_G(\\alpha)=\\sum_{S:\\,\\alpha_S=\\alpha}(-1)^{n-c(S)}\\,2^{r(S)}.\n$$\n\n证明对上述任意一对图，以下等价式成立。\n\n$$\n\\det(K_{G_1})=\\det(K_{G_2})\n\\quad\\Longleftrightarrow\\quad\nW_{G_1}(\\alpha)=W_{G_2}(\\alpha)\\qquad(\\forall\\,\\alpha).\n$$",
+      "title": "Göbel–Misra 问题 5.4：着色图集中矩阵的行列式何时相等"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-030402-19BB-GobelMisraProblem54ColoredGraphDeterminants",
+  "review_scope": {
+    "boundary_cases": "For zero vertices the empty cover has weight one at the zero profile and the empty determinant is one. With no off-diagonal edges the all-isolated cover remains. Profiles outside the possible cover exponents have zero count.",
+    "correspondence": {
+      "conclusion": "For every such pair, equality of their polynomial determinants is equivalent to equality of the signed spanning subgraph count for every assignment of nonnegative exponents to the shared colors.",
+      "correspondence": "The count aggregates each spanning subgraph by its color multiplicities. Its sign comes from the lengths of the associated permutation cycles, and its power of two accounts for the two orientations of each simple cycle. The aggregate records the corresponding determinant coefficient.",
+      "definitions": "Definition 2.1 and constraints (1)–(3) specify the symmetric concentration entries, zeros for missing edges, and reuse of independent vertex and edge variables within color classes. The frozen statement defines the spanning subgraph counts.",
+      "hypotheses": "The graphs are finite and undirected, with one diagonal color per vertex and at most one edge per pair of distinct vertices. Their orders are independent and they use common disjoint vertex and edge palettes.",
+      "reviewer": "site-review-41ufb7rQ6QlYz_cNw7JDk6UPNCdVqg9hK72WPa8KtWQ",
+      "scope": "The manuscript fixes one precise combinatorial criterion for the open-ended Problem 5.4. Göbel and Misra posed the general question. Their Lemma 3.3 and Lemma 4.9 concern paths, and Example 5.5 provides two example equalities.",
+      "source_statement": "Problem 5.4 in §5, printed p. 27 of arXiv:2506.23936v1, asks what structural and coloring conditions characterize equality of the concentration determinants of two arbitrary colored graphs."
+    },
+    "dependencies": "The source is read against the frozen README and Target.lean. The target uses Mathlib definitions of multivariate polynomials, finite sets and powersets, determinants, and reflexive transitive closure. The coefficient interpretation explains the chosen criterion.",
+    "domains": "The target uses Fin n for the vertices, a symmetric optional color for off-diagonal edges and integer multivariate polynomials on the disjoint sum of the shared palette types. Exponents range over all functions from this sum to natural numbers.",
+    "nonvacuity": "A graph compared with itself gives equality, while one-vertex graphs with different vertex colors have distinct diagonal variables and different counts. Single edges and triangles can occur with the stated graph assumptions.",
+    "preparer": "site-publication-6696c0b983052b1f4933fdd7cdfa13a39c4e702e",
+    "reviewer": "site-review-41ufb7rQ6QlYz_cNw7JDk6UPNCdVqg9hK72WPa8KtWQ",
+    "source_sha256": "b2ef4419465a033b5309eb494e12f695072cebc013b0dd6e9244ce1cebacd461",
+    "target_digest": "d89c8621a59fce8747f75bb321f780e34adb65030ac2beb3774cf610a8588948"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Hannah Göbel",
+      "Pratik Misra"
+    ],
+    "locator": "arXiv:2506.23936v1, §5, printed p. 27, Problem 5.4, immediately after Conjecture 5.3.",
+    "path": "README.md",
+    "prior_credit": "Göbel and Misra posed the question for arbitrary colored graphs. Their Lemma 4.9 handles uniformly edge-colored paths. Theorems 3.6 and 3.8 give sufficient coloring patterns for paths, and Example 5.5 computes two pairs with equal determinants.",
+    "revision": "6696c0b983052b1f4933fdd7cdfa13a39c4e702e",
+    "sha256": "b2ef4419465a033b5309eb494e12f695072cebc013b0dd6e9244ce1cebacd461"
+  },
+  "source_digest": "b2ef4419465a033b5309eb494e12f695072cebc013b0dd6e9244ce1cebacd461",
+  "sources": {
+    "README.md": {
+      "sha256": "b2ef4419465a033b5309eb494e12f695072cebc013b0dd6e9244ce1cebacd461"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.MvPolynomial.Basic\nimport Mathlib.Data.Finset.Powerset\nimport Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.Logic.Relation\n\n/-- Off-diagonal edges are undirected. The diagonal colors encode the vertex loops. -/\nstructure GobelMisraColoredGraph (V E : Type) (n : ℕ) where\n  vertexColor : Fin n → V\n  edgeColor : Fin n → Fin n → Option E\n  edgeColor_symm : ∀ i j, edgeColor i j = edgeColor j i\n  edgeColor_diag : ∀ i, edgeColor i i = none\n\n/-- Entries in the shared polynomial ring on the disjoint vertex and edge palettes. -/\nnoncomputable def GobelMisraColoredGraph.concentration {V E : Type} {n : ℕ}\n    (G : GobelMisraColoredGraph V E n) :\n    Matrix (Fin n) (Fin n) (MvPolynomial (V ⊕ E) ℤ) :=\n  fun i j =>\n    if i = j then MvPolynomial.X (Sum.inl (G.vertexColor i))\n    else match G.edgeColor i j with\n      | none => 0\n      | some color => MvPolynomial.X (Sum.inr color)\n\n/-- Each selected edge is represented once by its increasing pair of endpoints. -/\ndef GobelMisraColoredGraph.coverAdj {n : ℕ} (edges : Finset (Fin n × Fin n))\n    (i j : Fin n) : Prop :=\n  (i, j) ∈ edges ∨ (j, i) ∈ edges\n\nnoncomputable def GobelMisraColoredGraph.coverDegree {n : ℕ}\n    (edges : Finset (Fin n × Fin n)) (i : Fin n) : ℕ := by\n  classical\n  exact (Finset.univ.filter (GobelMisraColoredGraph.coverAdj edges i)).card\n\n/-- The spanning subgraph has only isolated vertices, single edges, and simple cycles. -/\ndef GobelMisraColoredGraph.IsCover {V E : Type} {n : ℕ}\n    (G : GobelMisraColoredGraph V E n) (edges : Finset (Fin n × Fin n)) : Prop :=\n  (∀ edge ∈ edges, edge.1 < edge.2 ∧ (G.edgeColor edge.1 edge.2).isSome = true) ∧\n  (∀ i, GobelMisraColoredGraph.coverDegree edges i ≤ 2) ∧\n  (∀ edge ∈ edges, GobelMisraColoredGraph.coverDegree edges edge.1 = 1 ↔\n    GobelMisraColoredGraph.coverDegree edges edge.2 = 1)\n\n/-- The least vertex of each connected component, including isolated vertices. -/\nnoncomputable def GobelMisraColoredGraph.componentRoots {n : ℕ}\n    (edges : Finset (Fin n × Fin n)) : Finset (Fin n) := by\n  classical\n  exact Finset.univ.filter fun i =>\n    ∀ j, Relation.ReflTransGen (GobelMisraColoredGraph.coverAdj edges) i j → i ≤ j\n\n/-- Isolated vertices contribute one vertex variable, single edges contribute their edge\nvariable twice, and edges on cycles contribute their edge variable once. -/\nnoncomputable def GobelMisraColoredGraph.coverExponent {V E : Type} {n : ℕ}\n    (G : GobelMisraColoredGraph V E n) (edges : Finset (Fin n × Fin n)) :\n    (V ⊕ E) → ℕ := by\n  classical\n  exact fun\n    | Sum.inl color => (Finset.univ.filter fun i =>\n        GobelMisraColoredGraph.coverDegree edges i = 0 ∧ G.vertexColor i = color).card\n    | Sum.inr color => edges.sum fun edge =>\n        if G.edgeColor edge.1 edge.2 = some color then\n          if GobelMisraColoredGraph.coverDegree edges edge.1 = 1 then 2 else 1\n        else 0\n\n/-- Signed count of covers with a prescribed color exponent profile. -/\nnoncomputable def GobelMisraColoredGraph.coverCount {V E : Type} {n : ℕ}\n    (G : GobelMisraColoredGraph V E n) (exponent : (V ⊕ E) → ℕ) : ℤ := by\n  classical\n  let covers := (Finset.univ : Finset (Fin n × Fin n)).powerset.filter fun edges =>\n    G.IsCover edges ∧ G.coverExponent edges = exponent\n  exact covers.sum fun edges =>\n    let roots := GobelMisraColoredGraph.componentRoots edges\n    let cycleRoots := roots.filter fun i => GobelMisraColoredGraph.coverDegree edges i = 2\n    (-1 : ℤ) ^ (n - roots.card) * (2 : ℤ) ^ cycleRoots.card\n\n/-- A structural and coloring criterion for the general question in Problem 5.4. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (V E : Type) (n₁ n₂ : ℕ) (G₁ : GobelMisraColoredGraph V E n₁)\n    (G₂ : GobelMisraColoredGraph V E n₂),\n    ((G₁.concentration).det = (G₂.concentration).det ↔\n      ∀ exponent : (V ⊕ E) → ℕ, G₁.coverCount exponent = G₂.coverCount exponent)\n",
+    "state": "preparing",
+    "target_digest": "d89c8621a59fce8747f75bb321f780e34adb65030ac2beb3774cf610a8588948"
+  },
+  "target_id": "proposition"
+}
